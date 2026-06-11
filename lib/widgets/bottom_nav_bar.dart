@@ -1,63 +1,153 @@
-// lib/widgets/bottom_nav_bar.dart
+import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:aplikasi_hotel/constants/colors.dart';
-
+import '../constants/colors.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
-  final Function(int) onTap;
+  final bool isAdmin;
 
   const BottomNavBar({
     super.key,
     required this.currentIndex,
-    required this.onTap,
+    this.isAdmin = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.all(16),
-      height: 65,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(35),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
+    return Positioned(
+      left: 24,
+      right: 24,
+      bottom: 24,
+
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(35),
-        child: BottomNavigationBar(
-          currentIndex: currentIndex,
-          onTap: onTap,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          selectedItemColor: cornflowerBlue,
-          unselectedItemColor: Colors.grey.shade500,
-          selectedLabelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-          unselectedLabelStyle: const TextStyle(fontSize: 12),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'Beranda',
+        borderRadius:
+            BorderRadius.circular(40),
+
+        child: BackdropFilter(
+          filter: ImageFilter.blur(
+            sigmaX: 18,
+            sigmaY: 18,
+          ),
+
+          child: Container(
+            height: 78,
+
+            decoration: BoxDecoration(
+              color: cornflowerBlue
+                  .withOpacity(0.82),
+
+              borderRadius:
+                  BorderRadius.circular(40),
+
+              border: Border.all(
+                color:
+                    Colors.white.withOpacity(
+                  0.15,
+                ),
+              ),
+
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black
+                      .withOpacity(0.08),
+
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.favorite_border),
-              activeIcon: Icon(Icons.favorite),
-              label: 'Favorit',
+
+            child: Row(
+              mainAxisAlignment:
+                  MainAxisAlignment.spaceAround,
+
+              children: [
+                _navItem(
+                  context,
+                  Icons.home_rounded,
+                  0,
+                  isAdmin
+                      ? '/dashboard-admin'
+                      : '/dashboard-user',
+                ),
+
+                if (isAdmin)
+                  _navItem(
+                    context,
+                    Icons.add_business_rounded,
+                    1,
+                    '/add-hotel',
+                  ),
+
+                _navItem(
+                  context,
+                  Icons.favorite_rounded,
+                  isAdmin ? 2 : 1,
+                  isAdmin
+                      ? '/favorites-admin'
+                      : '/favorites-user',
+                ),
+
+                _navItem(
+                  context,
+                  Icons.person_rounded,
+                  isAdmin ? 3 : 2,
+                  isAdmin
+                      ? '/profile-admin'
+                      : '/profile-user',
+                ),
+              ],
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'Profil',
-            ),
-          ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _navItem(
+    BuildContext context,
+    IconData icon,
+    int index,
+    String route,
+  ) {
+    final isSelected =
+        currentIndex == index;
+
+    return GestureDetector(
+      onTap: () {
+        if (!isSelected) {
+          Navigator.pushReplacementNamed(
+            context,
+            route,
+          );
+        }
+      },
+
+      child: AnimatedContainer(
+        duration:
+            const Duration(milliseconds: 250),
+
+        width: 54,
+        height: 54,
+
+        decoration: BoxDecoration(
+          color: isSelected
+              ? Colors.white
+              : Colors.white.withOpacity(
+                  0.15,
+                ),
+
+          shape: BoxShape.circle,
+        ),
+
+        child: Icon(
+          icon,
+
+          color: isSelected
+              ? cornflowerBlue
+              : Colors.white,
+
+          size: 28,
         ),
       ),
     );

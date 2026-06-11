@@ -1,3 +1,4 @@
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -7,7 +8,9 @@ import '../../services/api_service.dart';
 import '../../services/auth_session.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({
+    super.key,
+  });
 
   @override
   State<LoginScreen> createState() =>
@@ -46,12 +49,18 @@ class _LoginScreenState
   }
 
   // LOGIN
-  void _login() async {
-    if (_usernameController.text.isEmpty ||
-        _passwordController.text.isEmpty) {
+  Future<void> _login() async {
+    // VALIDATION
+    if (_usernameController.text
+            .trim()
+            .isEmpty ||
+        _passwordController.text
+            .trim()
+            .isEmpty) {
       _showSnackBar(
         'Please fill all fields',
       );
+
       return;
     }
 
@@ -60,22 +69,37 @@ class _LoginScreenState
     });
 
     try {
-      final result = await ApiService.login(
-        _usernameController.text,
-        _passwordController.text,
+      final result =
+          await ApiService.login(
+        _usernameController.text
+            .trim(),
+        _passwordController.text
+            .trim(),
       );
 
       print(result);
 
       if (!mounted) return;
 
+      // LOGIN SUCCESS
       if (result['status'] == 'ok') {
         final userData =
             result['data'];
 
-        await AuthSession().saveSession(
-          userData['username'],
-          userData['role'],
+        final username =
+            userData['username'] ??
+                _usernameController
+                    .text;
+
+        final role =
+            userData['role'] ??
+                'user';
+
+        // SAVE SESSION
+        await AuthSession()
+            .saveSession(
+          username,
+          role,
         );
 
         _showSnackBar(
@@ -83,17 +107,35 @@ class _LoginScreenState
           success: true,
         );
 
+        // ROLE REDIRECT
         Future.delayed(
           const Duration(
             milliseconds: 700,
           ),
           () {
-            Navigator.of(context)
-                .pushReplacementNamed(
-                    '/home');
+            if (!mounted) return;
+
+            // ADMIN
+            if (role == 'admin') {
+              Navigator.of(context)
+                  .pushReplacementNamed(
+                '/dashboard-admin',
+              );
+            }
+
+            // USER
+            else {
+              Navigator.of(context)
+                  .pushReplacementNamed(
+                '/dashboard-user',
+              );
+            }
           },
         );
-      } else {
+      }
+
+      // LOGIN FAILED
+      else {
         _showSnackBar(
           result['message'] ??
               'Invalid username or password',
@@ -146,7 +188,7 @@ class _LoginScreenState
     return Scaffold(
       body: Stack(
         children: [
-          // FULL BACKGROUND IMAGE
+          // BACKGROUND IMAGE
           SizedBox(
             width: double.infinity,
             height:
@@ -540,6 +582,7 @@ class _LoginScreenState
 
         prefixIcon: Icon(
           icon,
+
           color: Colors.white
               .withOpacity(0.75),
         ),
@@ -615,6 +658,7 @@ class _LoginScreenState
 
         prefixIcon: Icon(
           Icons.lock_outline,
+
           color: Colors.white
               .withOpacity(0.75),
         ),
