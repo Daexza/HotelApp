@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../services/auth_session.dart';
+import '../../services/favorite_service.dart';
 
 class ProfileAdminScreen extends StatefulWidget {
   const ProfileAdminScreen({super.key});
@@ -210,19 +211,21 @@ class _ProfileAdminScreenState
 
                       child: OutlinedButton(
                         onPressed: () async {
-                          await AuthSession()
-                              .clearSession();
 
-                          if (!context.mounted) {
-                            return;
-                          }
+                        FavoriteService().clear();
 
-                          Navigator.pushNamedAndRemoveUntil(
-                            context,
-                            '/login',
-                            (route) => false,
-                          );
-                        },
+                        await AuthSession().clearSession();
+
+                        if (!context.mounted) {
+                          return;
+                        }
+
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          '/login',
+                          (route) => false,
+                        );
+                      },
 
                         style:
                             OutlinedButton.styleFrom(

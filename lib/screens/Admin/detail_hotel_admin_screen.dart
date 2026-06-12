@@ -58,7 +58,7 @@ class _DetailHotelAdminScreenState
 
         isFavorite = favorites.any(
           (item) =>
-              item['place_id']
+              item['id']
                   .toString() ==
               widget.hotel['id']
                   .toString(),

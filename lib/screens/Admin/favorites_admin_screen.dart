@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-
+import 'maps_screen.dart';
 import '../../services/api_service.dart';
 import '../../services/auth_session.dart';
 import '../../services/favorite_service.dart';
@@ -501,8 +501,8 @@ class _FavoritesAdminScreenState
                 ? Image.network(
                     image,
 
-                    width: 92,
-                    height: 92,
+                    width: 110,
+                    height: 110,
 
                     fit: BoxFit.cover,
 
@@ -514,8 +514,8 @@ class _FavoritesAdminScreenState
                     ) {
 
                       return Container(
-                        width: 92,
-                        height: 92,
+                        width: 110,
+                        height: 110,
 
                         color:
                             Colors.grey
@@ -535,8 +535,8 @@ class _FavoritesAdminScreenState
                   )
 
                 : Container(
-                    width: 92,
-                    height: 92,
+                    width: 110,
+                    height: 110,
 
                     color:
                         Colors.grey
@@ -560,7 +560,7 @@ class _FavoritesAdminScreenState
 
           Expanded(
             child: SizedBox(
-              height: 92,
+              height: 110,
 
               child: Column(
                 crossAxisAlignment:
@@ -597,7 +597,7 @@ class _FavoritesAdminScreenState
                           ),
                         ),
                       ),
-
+                      
                       GestureDetector(
                         onTap: () {
 
@@ -606,13 +606,16 @@ class _FavoritesAdminScreenState
                           );
                         },
 
-                        child: const Icon(
-                          Icons.favorite,
-
-                          color:
-                              Colors.red,
-
-                          size: 22,
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            right: 6,
+                            top: 2,
+                          ),
+                          child: Icon(
+                            Icons.favorite,
+                            color: Colors.red,
+                            size: 22,
+                          ),
                         ),
                       ),
                     ],
@@ -639,11 +642,13 @@ class _FavoritesAdminScreenState
                         width: 4,
                       ),
 
-                      Expanded(
+                      SizedBox(
+                        width: 150,
+
                         child: Text(
                           address,
 
-                          maxLines: 1,
+                          maxLines: 2,
 
                           overflow:
                               TextOverflow
@@ -698,52 +703,34 @@ class _FavoritesAdminScreenState
                       const Spacer(),
 
                       GestureDetector(
-                        onTap: () async {
-
-                          final uri =
-                              Uri.parse(
-                            mapsUrl,
-                          );
-
-                          if (await canLaunchUrl(
-                            uri,
-                          )) {
-
-                            await launchUrl(
-                              uri,
-
-                              mode:
-                                  LaunchMode.externalApplication,
-                            );
-                          }
+                        onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => MapsScreen(
+                              initialLat: double.tryParse(hotel['lat']?.toString() ?? ''),
+                              initialLng: double.tryParse(hotel['lng']?.toString() ?? ''),
+                              initialPlaceName: hotel['name']?.toString(),
+                              initialAddress: address,
+                            ),
+                          ),
+                        );
+                          
                         },
-
                         child: Container(
                           width: 30,
                           height: 30,
-
-                          decoration:
-                              BoxDecoration(
-                            color:
-                                const Color(
-                              0xFFE8F1FF,
-                            ),
-
-                            borderRadius:
-                                BorderRadius.circular(
-                              10,
-                            ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE8F1FF),
+                            borderRadius: BorderRadius.circular(10),
                           ),
-
-                          child: const Icon(
-                            Icons.location_pin,
-
-                            color:
-                                Color(
-                              0xFF4285F4,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: const Icon(
+                              Icons.location_on,
+                              color: Color(0xFF4285F4),
+                              size: 20,
                             ),
-
-                            size: 20,
                           ),
                         ),
                       ),

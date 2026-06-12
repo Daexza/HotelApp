@@ -85,14 +85,17 @@ class FavoriteService {
 
         _favoriteIds.clear();
 
+        print('GET FAVORITES RESPONSE = $response');
+        print('FAVORITES DATA = $data');
+
         for (final item in data) {
 
           _favoriteIds.add(
-            item['place_id']
+            item['id']
                 .toString(),
           );
         }
-
+        print('FAVORITE IDS = $_favoriteIds');
         _notify();
       }
 
